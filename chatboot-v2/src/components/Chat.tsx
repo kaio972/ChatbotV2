@@ -6,6 +6,7 @@ type Props = {
 };
 
 type Message = {
+  id: number;       // obrigatório para o key
   text: string;
   sender: "bot";
 };
@@ -17,8 +18,11 @@ export default function Chat({ username, onReset }: Props) {
   const OPENWEATHER_KEY = "112f8162cf04e27b624dbc1bebf916eb"; // sua chave
 
   function addMessage(text: string) {
-    setMessages((prev) => {
-      const updated = [...prev, { text, sender: "bot" }];
+    setMessages(prev => {
+      const updated: Message[] = [
+        ...prev,
+        { id: Date.now(), text, sender: "bot" } // agora coerente com o tipo
+      ];
       return updated.slice(-5); // máximo 5 mensagens
     });
   }
@@ -37,7 +41,6 @@ export default function Chat({ username, onReset }: Props) {
 
   async function diaAtual() {
     setShowFrontendOptions(false);
-
     const now = new Date();
     const dias = ["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
     const dayName = dias[now.getDay()];
@@ -56,9 +59,7 @@ export default function Chat({ username, onReset }: Props) {
       }
 
       const clima = `${data.weather[0].description} 🌡️ ${Math.round(data.main.temp)}°C`;
-
-      addMessage(`Hoje é ${dayName}, agora são ${hour}:${minute} ⏰.
-Clima em São Paulo: ${clima}`);
+      addMessage(`Hoje é ${dayName}, agora são ${hour}:${minute} ⏰.\nClima em São Paulo: ${clima}`);
     } catch (err) {
       addMessage(`Erro ao obter clima. Hoje é ${dayName}, agora são ${hour}:${minute} ⏰.`);
     }
@@ -72,16 +73,11 @@ Clima em São Paulo: ${clima}`);
   function explainTech(tech: string) {
     setShowFrontendOptions(false);
     const texts: Record<string,string> = {
-      html:
-        "HTML é a base de qualquer site.\nEle define a estrutura: textos, botões, imagens e formulários.\nSem HTML, nada aparece na tela.",
-      css:
-        "CSS cuida do visual do site.\nCores, fontes, animações e responsividade.\nÉ o que deixa tudo bonito e organizado.",
-      js:
-        "JavaScript dá vida ao site.\nCria interações, lógica, animações e comunicação com APIs.\nHoje é essencial.",
-      react:
-        "React é uma biblioteca moderna.\nUsada para criar interfaces rápidas e organizadas.\nMuito usada em projetos profissionais.",
-      ts:
-        "TypeScript é o JavaScript com tipos.\nEvita erros, melhora o código e deixa tudo mais profissional."
+      html: "HTML é a base de qualquer site.\nEle define a estrutura: textos, botões, imagens e formulários.\nSem HTML, nada aparece na tela.",
+      css: "CSS cuida do visual do site.\nCores, fontes, animações e responsividade.\nÉ o que deixa tudo bonito e organizado.",
+      js: "JavaScript dá vida ao site.\nCria interações, lógica, animações e comunicação com APIs.\nHoje é essencial.",
+      react: "React é uma biblioteca moderna.\nUsada para criar interfaces rápidas e organizadas.\nMuito usada em projetos profissionais.",
+      ts: "TypeScript é o JavaScript com tipos.\nEvita erros, melhora o código e deixa tudo mais profissional."
     };
     addMessage(texts[tech]);
   }
@@ -115,8 +111,8 @@ Clima em São Paulo: ${clima}`);
         )}
 
         <div className="chat-messages">
-          {messages.map((msg,i) => (
-            <div key={i} className="message bot">
+          {messages.map(msg => (
+            <div key={msg.id} className="message bot">
               {msg.text}
             </div>
           ))}
